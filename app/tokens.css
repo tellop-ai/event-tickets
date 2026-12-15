@@ -1,0 +1,90 @@
+/*
+ * The chosen look, written by Tellop when the look-and-feel step was approved.
+ *
+ * This store app ships its own: a gig poster. A pale lilac page, near-black
+ * ink, white ticket paper, one hot magenta with ink words on it, violet as the
+ * second mark, 2px corners and a low, close shadow.
+ *
+ * Whole-file: Tellop rewrites this file rather than editing parts of it, so
+ * anything added here is replaced the next time the look changes. Everything
+ * else reads these names - see app/globals.css.
+ *
+ * The app is light. The .dark set below is the same theme's dark half, kept
+ * for later: nothing here or in the app turns it on, and nothing should be
+ * added that does.
+ */
+
+:root {
+  color-scheme: light;
+  --background: #ebe4fa;
+  --foreground: #160e20;
+  --card: #fdfcff;
+  --card-foreground: #160e20;
+  --popover: #ffffff;
+  --popover-foreground: #160e20;
+  --primary: #f5197f;
+  --primary-foreground: #160e20;
+  --secondary: #dbcffb;
+  --secondary-foreground: #45189a;
+  --muted: #ded5f3;
+  --muted-foreground: #51456b;
+  --accent: #e0d1fd;
+  --accent-foreground: #2b0f66;
+  --destructive: #c2182b;
+  --destructive-foreground: #ffffff;
+  --border: #cfc3ea;
+  --input: #8676ae;
+  --ring: #7c3aed;
+  --chart-1: #f5197f;
+  --chart-2: #7c3aed;
+  --chart-3: #2a1b45;
+  --chart-4: #b3126b;
+  --chart-5: #8b5cf6;
+  --sidebar: #e4dcf7;
+  --sidebar-foreground: #160e20;
+  --sidebar-primary: #7c3aed;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #d9ccf8;
+  --sidebar-accent-foreground: #160e20;
+  --sidebar-border: #cfc3ea;
+  --sidebar-ring: #7c3aed;
+  --radius: 2px;
+  --shadow: 0 1px 0 rgba(22, 14, 32, 0.1), 0 12px 28px -16px rgba(22, 14, 32, 0.5);
+}
+
+.dark {
+  --background: #120b1c;
+  --foreground: #ece5fb;
+  --card: #1e1530;
+  --card-foreground: #ece5fb;
+  --popover: #241a38;
+  --popover-foreground: #ece5fb;
+  --primary: #ff4d9d;
+  --primary-foreground: #160e20;
+  --secondary: #33215c;
+  --secondary-foreground: #e4d9ff;
+  --muted: #2a1f40;
+  --muted-foreground: #b3a6cf;
+  --accent: #3a2a66;
+  --accent-foreground: #f1eaff;
+  --destructive: #ff6b7a;
+  --destructive-foreground: #160e20;
+  --border: #33274d;
+  --input: #6f5f96;
+  --ring: #a78bfa;
+  --chart-1: #ff4d9d;
+  --chart-2: #a78bfa;
+  --chart-3: #ece5fb;
+  --chart-4: #ff8fc0;
+  --chart-5: #8b5cf6;
+  --sidebar: #1a1129;
+  --sidebar-foreground: #ece5fb;
+  --sidebar-primary: #a78bfa;
+  --sidebar-primary-foreground: #160e20;
+  --sidebar-accent: #33215c;
+  --sidebar-accent-foreground: #ece5fb;
+  --sidebar-border: #33274d;
+  --sidebar-ring: #a78bfa;
+  --radius: 2px;
+  --shadow: 0 1px 0 rgba(0, 0, 0, 0.4), 0 12px 28px -16px rgba(0, 0, 0, 0.8);
+}

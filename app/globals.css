@@ -1,0 +1,1721 @@
+/*
+ * How this app looks.
+ *
+ * The values live next door in `tokens.css` and `fonts.css`, which **Tellop owns and
+ * replaces whole** when the look-and-feel step is approved. Everything here reads them
+ * by name, so a new look is two files changing rather than a search through rules - and
+ * nothing here ever writes a colour, a radius, a shadow or a font family of its own.
+ *
+ * Every name ending in `-foreground` is what is legible *on* the name beside it. Use the
+ * pair; one half of it over some other colour is a pair of colours nobody checked.
+ *
+ * The imports have to be the first statements in the file: CSS puts `@import` before
+ * every rule, and a browser ignores one that comes later. `tokens.css` and `fonts.css`
+ * come first on purpose: they define the names everything below reads.
+ *
+ * ## The component kit reads the same names
+ *
+ * The pieces under `components/` are written in Tailwind's utility names - `bg-primary`,
+ * `text-muted-foreground`, `rounded-lg`. The `@theme` block below is the one place those
+ * names are joined to this app's own: `--color-primary: var(--primary)` and nothing else,
+ * so a piece of the kit is coloured by `tokens.css` exactly like a rule written by hand.
+ * There is no colour, no radius, no shadow and no font family anywhere in this file.
+ *
+ * `kit.css` beside this one is the kit's own sheet, copied in whole from the people who
+ * wrote the pieces - the open/closed states, the fade edges, the shimmer. It travels with
+ * the app so nothing has to be fetched for it, and it names none of this app's colours;
+ * every file it came from is written down in `components/PROVENANCE.json`.
+ *
+ * Two of the thirty-four names are deliberately NOT in that block under their own spelling -
+ * `--shadow` and `--radius` - and the reason is mechanical rather than stylistic. Measured:
+ * adding `--shadow: var(--shadow)` there puts `:root,:host{--shadow:var(--shadow)}` into the
+ * built stylesheet, after `tokens.css`'s real value and therefore winning over it, and a
+ * declaration that refers to itself is one CSS throws away. The shadow would silently stop
+ * existing everywhere. So both are read straight where a rule wants them -
+ * `box-shadow: var(--shadow)`, `border-radius: var(--radius)` - the way `--reading` and
+ * `--font-body` already are.
+ *
+ * That is about the two names themselves, and it is NOT the same as saying the kit's own
+ * `shadow-*` and `rounded-*` classes cannot reach this look. They can, and they do, because
+ * the names in the block are DIFFERENT names: `--shadow-sm` is not `--shadow`, so there is
+ * no self-reference and nothing is thrown away. The four small steps are pointed at this
+ * look's shadow, which is what makes a kit card carry the shadow the look chose without one
+ * line of the piece being edited. Measured in the built stylesheet: `.shadow-md` and every
+ * `shadow-sm` rule come out as `--tw-shadow: var(--shadow)`, where before the same build
+ * gave them a fixed grey of their own. `2xs` and `xs` are pointed the same way although no
+ * piece here uses one yet, so the day one does it inherits the look rather than a stranger's
+ * grey. `shadow-lg`, `shadow-xl` and up are deliberately left as they came:
+ * those are what a dialog or a menu floats on, and how far a thing floats above the page is
+ * about depth rather than about a look's own resting shadow. `shadow-(--shadow)` still works
+ * and still means the same thing; it is now the long way round for the small steps.
+ *
+ * The kit's corner sizes are derived from `--radius` under the `--radius-*` names, which
+ * collide with nothing - `xs` through `4xl`, multiples of the one chosen radius, so every
+ * `rounded-*` class in the kit is this look's corner too. A rule here that wants a smaller
+ * or a rounder corner than `var(--radius)` reads one of those steps by name -
+ * `var(--radius-xs)`, `var(--radius-4xl)` - rather than writing a size of its own, which is
+ * what keeps the sentence above true.
+ */
+
+@import "./tokens.css";
+@import "./fonts.css";
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./kit.css";
+@import "./print.css";
+
+/*
+ * The dark half is used only when DESIGN.md records an explicit request.
+ * Its switch is pressed by the visitor, never selected by the operating system.
+ */
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * The join. Every right-hand side is a name `tokens.css` or `fonts.css` defines, so this
+ * block invents nothing - it only says which utility name reaches which of this app's own.
+ *
+ * The corner sizes are multiples of the one chosen radius rather than a subtraction, so a
+ * look that asked for square corners stays square at every size instead of going negative.
+ */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --radius-xs: calc(var(--radius) * 0.4);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  --shadow-2xs: var(--shadow);
+  --shadow-xs: var(--shadow);
+  --shadow-sm: var(--shadow);
+  --shadow-md: var(--shadow);
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-display);
+}
+
+/*
+ * The starting styles, and why they are inside a layer.
+ *
+ * Everything below is what this app looks like before anybody writes a line of their own:
+ * the page, the headings, the form, the five bands. It sits in `@layer base` so that a
+ * utility class always wins over it - which is the whole reason the component kit works.
+ *
+ * A rule written OUTSIDE a layer beats every layer, so an unlayered `button { ... }` here
+ * would quietly override the kit's own Button on every screen and nothing would report it:
+ * the colours would still be this app's, and the shape, the size and the hover would not be
+ * the kit's. That is the trap this block exists to close.
+ *
+ * So: starting styles go in here. Anything a screen wants differently is a utility class or
+ * a rule of its own, and it wins.
+ *
+ * The first rule is the one default the kit is written against. A border utility with no
+ * colour of its own draws in the current text colour, which is never what a card's divider
+ * means; this is what makes it draw in `--border` instead.
+ */
+@layer base {
+  * {
+    box-sizing: border-box;
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-body);
+    font-size: var(--reading);
+    line-height: 1.55;
+  }
+
+  /*
+   * The starting page's own shape, and why it is a class rather than `body` and
+   * `main`.
+   *
+   * The narrow centred column below is what the notes demo this template ships
+   * wants. It is NOT what a screen wants, and `body` and `main` are every screen:
+   * a layer rule is beaten only by a utility somebody wrote, and `flex-1` writes
+   * `flex`, not `max-width`, while nothing writes a margin or a padding for you.
+   *
+   * Measured 2026-09-02 on a real project set up from this template, with a real
+   * look emitted into it, at 1280x800. The look step draws a person one full-width
+   * page of their own app - top bar flush to the edge, content filling what is
+   * left. Drawing that same page's markup here, `main` came out 372.8 x 505.6
+   * with `max-width: 640px` and `margin: 0 433.6px` instead of 1280 x 747; and an
+   * ordinary sidebar layout - an `<aside>` beside `<main class="flex flex-1 ...">`
+   * - put `main` at 640px with two 188px gutters of empty page around it, the
+   * whole app floating 48px below the top of the window on `body`'s padding.
+   *
+   * So the shape moved onto the page that wants it. `max-width` is the column
+   * plus its own gutters because everything here is `border-box`, which is what
+   * makes the demo land pixel for pixel where it did before.
+   *
+   * This is the same trap the `button`, `input` and `label` rules below were
+   * narrowed for. It reaches `body`, `main`, `form`, `h1` and `h2` too, and those
+   * five are what a screen is made of, so their shape lives on `.starting-page`
+   * and their colour, face and size stay here where every screen wants them.
+   */
+  .starting-page {
+    margin: 0 auto;
+    max-width: calc(40rem + 2.5rem);
+    padding: 3rem 1.25rem;
+  }
+
+  /*
+   * A heading's FACE is a starting style; its SPACING is the page's business.
+   *
+   * The face, the weight and the size stay here, so a bare `<h1>` on any screen
+   * is set in the look's display family rather than in the browser's own bold.
+   * The margins moved to the starting page for the reason `.starting-page` and
+   * the form rule above give: measured 2026-09-02, the look board draws its page
+   * head as `flex flex-col gap-1` around an `h1` and a line under it, and the
+   * same markup in the app came out 5.6px taller because a bare `h1` rule was
+   * still adding a bottom margin inside a flex column that had already said what
+   * the gap was. `h2`'s was 36px above every one of them.
+   */
+  h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    /* The weight that face was actually shipped at - never the browser's own bold,
+       which it would have to fake for a display face that ships one weight. */
+    font-weight: var(--display-weight);
+    font-size: 1.75rem;
+    letter-spacing: -0.01em;
+  }
+
+  h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: var(--display-weight);
+    font-size: 1.1rem;
+  }
+
+  .starting-page h1 {
+    margin-bottom: 0.35rem;
+  }
+
+  .starting-page h2 {
+    margin: 2.25rem 0 0.75rem;
+  }
+
+  .tagline {
+    margin: 0;
+    color: var(--muted-foreground);
+  }
+
+  .notes {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .notes li {
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    box-shadow: var(--shadow);
+    color: var(--card-foreground);
+  }
+
+  .notes li + li {
+    margin-top: 0.5rem;
+  }
+
+  .empty {
+    color: var(--muted-foreground);
+  }
+
+  /*
+   * The starting page's form, for the same reason `.starting-page` exists above.
+   * A bottom-aligned wrapping row is what the notes demo wants; it is not what
+   * every form a screen writes wants, and `<form>` is every form. Measured: a
+   * form written `flex flex-col gap-4` still came out `flex-wrap: wrap` and
+   * `align-items: flex-end`, because those two are not what `flex-col` sets.
+   */
+  .starting-page form {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: flex-end;
+  }
+
+  /*
+   * `:not([data-slot])` on these three for the reason the `button` rule below
+   * spells out: a kit piece writes utilities only for what it means to set, so a
+   * base rule reaches straight through for everything else. Measured 2026-09-02
+   * on a page holding one of every kit piece, before the scoping: the kit's own
+   * Input carried this rule's `margin-top` (4px) and its focus rule's outline
+   * width and offset (2px each, drawn by nobody only because the piece says
+   * `outline-none`); the kit's Label was `flex: 1 1 256px` and painted in
+   * `--muted-foreground` where it means to inherit the page's ink.
+   */
+  /* Only the notes demo needs a growing label in its wrapping form row.
+   * A plain label in a screen's column form must keep its content height. */
+  .starting-page > form > label:not([data-slot]) {
+    display: block;
+    flex: 1 1 16rem;
+    font-size: 0.85rem;
+    color: var(--muted-foreground);
+  }
+
+  input:not([data-slot]) {
+    margin-top: 0.25rem;
+    width: 100%;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--input);
+    border-radius: var(--radius);
+    background: var(--card);
+    color: var(--foreground);
+    font: inherit;
+  }
+
+  input:not([data-slot]):focus-visible,
+  button:not([data-slot]):not([class*="rounded-"]):not([class*="bg-"]):not([class*="text-"]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .secondary {
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+  }
+
+  .panel {
+    background: var(--popover);
+    color: var(--popover-foreground);
+  }
+
+  .side {
+    background: var(--sidebar);
+    color: var(--sidebar-foreground);
+    border-right: 1px solid var(--sidebar-border);
+  }
+
+  .side .current {
+    background: var(--sidebar-primary);
+    color: var(--sidebar-primary-foreground);
+  }
+
+  .side a:hover {
+    background: var(--sidebar-accent);
+    color: var(--sidebar-accent-foreground);
+  }
+
+  .side a:focus-visible {
+    outline: 2px solid var(--sidebar-ring);
+  }
+
+  .quiet {
+    background: var(--muted);
+  }
+
+  /*
+   * The five bands are MARKS, never words.
+   *
+   * They are held to the floor a shape has to clear against a surface, which is
+   * lower than the floor words have to clear - so painting a caption in one is
+   * asking a colour to do a job it was never checked for. Measured: a band that
+   * cleared its surface as a mark came back at 2.57 against a panel, well under
+   * what words need. Fill with them; label beside them in `--foreground`.
+   */
+  .figure .one { background: var(--chart-1); }
+  .figure .two { background: var(--chart-2); }
+  .figure .three { background: var(--chart-3); }
+  .figure .four { background: var(--chart-4); }
+  .figure .five { background: var(--chart-5); }
+
+  .figure li {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    color: var(--foreground);
+  }
+
+  .figure span {
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: var(--radius-xs);
+  }
+
+  /*
+   * A plain `<button>` that nobody styled. The kit's own Button is the one to reach for -
+   * this is what the browser's grey rectangle becomes until then.
+   *
+   * `:not([data-slot])` is what holds it to that, and it was measured rather than
+   * guessed. The sentence that used to stand here - "a utility class or the kit's
+   * Button beats it from outside this layer" - is true only of a utility somebody
+   * WROTE, and the kit's quieter buttons deliberately write none: `variant="ghost"`
+   * names no background and no colour at all, because it means "take the surface you
+   * are on". So this rule reached straight through and painted every ghost button as a
+   * filled primary one, and an `outline` button - which names a background but no
+   * colour - came out with white words on a white face. The same went for every
+   * `Toggle`. Measured 2026-09-02 on the first page to use them: computed background
+   * `var(--primary)`, computed colour `var(--primary-foreground)`, on buttons whose
+   * class list carried the ghost variant correctly.
+   *
+   * Every piece of the kit marks itself with `data-slot`, so naming that is most of
+   * the fix, and a hand-written button keeps exactly the look it had.
+   *
+   * `data-slot` is not all of it, though, because two buttons in the kit are drawn by
+   * somebody else's code and carry no mark of ours. Measured 2026-09-02 with the first
+   * scoping alone in place: the month arrows on every calendar and date field - drawn
+   * by react-day-picker, styled by our own `buttonVariants({ variant: "ghost" })` -
+   * came out 28x28 filled `var(--primary)` with white marks in them, and the date
+   * field's clear cross came out 32x17.6 filled the same, inside a 16px slot. So the
+   * rule also stands aside for a button that carries any styling of its own: a class
+   * naming a corner, a background or an ink. A button nobody styled has none of those
+   * and keeps every line below; the three narrowings cost it nothing.
+   */
+  button:not([data-slot]):not([class*="rounded-"]):not([class*="bg-"]):not([class*="text-"]) {
+    padding: 0.55rem 1rem;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  button:not([data-slot]):not([class*="rounded-"]):not([class*="bg-"]):not([class*="text-"])[disabled] {
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  .problem {
+    flex: 1 0 100%;
+    margin: 0;
+    color: var(--destructive);
+    font-size: 0.9rem;
+  }
+
+  .problem strong {
+    padding: 0.1rem 0.4rem;
+    border-radius: var(--radius);
+    background: var(--destructive);
+    color: var(--destructive-foreground);
+  }
+
+  /*
+   * Calmer motion for people who turn it off.
+   *
+   * Every computer and phone lets a person ask for less movement on screen, and
+   * some people need it: a window that zooms in or a panel that slides across can
+   * make them feel unwell. The kit's windows, menus and pop-ups get their entrance
+   * from `tw-animate-css` (`animate-in`, `zoom-in-95`, `slide-in-from-top-2` and the
+   * rest), which moves them without asking; the side panel and the navigation
+   * menu's panels slide on a transition of their own. Only the shimmer in `kit.css`
+   * answers this question by itself.
+   *
+   * So for those people every entrance and exit keeps its fade and loses its
+   * movement: nothing slides, zooms or turns, and a window still visibly comes and
+   * goes at the moment it always did. The animation keeps running rather than being
+   * switched off, on purpose: a kit window waits for its closing animation to end
+   * before it leaves, and a fade that still ends is what keeps opening and closing
+   * exactly as reliable as before. A fade is not movement; it stays.
+   *
+   * `!important` is how a starting style reaches past a utility, and this is the
+   * only place this file uses it. Inside a layer it counts the other way round: an
+   * important rule in `base` beats even an important utility. That is the point - a
+   * person who asked for stillness asked for it on every screen.
+   *
+   * Two pieces still move: the drawer and the toast. Both are pulled by a finger
+   * and work out their own position as they go, so holding them still is a change
+   * to make in the screen that uses them, not a line here. Spinners and skeletons
+   * are each screen's own choice too: `motion-reduce:animate-none` stops one, as
+   * `loading.jsx` does, and words beside it keep saying what is happening. Never
+   * hide a thing here to stop it moving; stop the movement.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      --tw-enter-translate-x: 0 !important;
+      --tw-enter-translate-y: 0 !important;
+      --tw-enter-scale: 1 !important;
+      --tw-enter-rotate: 0 !important;
+      --tw-exit-translate-x: 0 !important;
+      --tw-exit-translate-y: 0 !important;
+      --tw-exit-scale: 1 !important;
+      --tw-exit-rotate: 0 !important;
+    }
+
+    /*
+     * The side panel and the navigation menu's panels rest where they open and
+     * only start a little to one side. Holding them at rest while they come and go
+     * leaves the fade they already carry.
+     */
+    [data-slot="sheet-content"]:is([data-starting-style], [data-ending-style]),
+    [data-slot="navigation-menu-content"]:is([data-starting-style], [data-ending-style]) {
+      translate: none !important;
+    }
+
+    /*
+     * The navigation menu's pop-up and the autocomplete list zoom on a transition
+     * of their own while they come and go. No kit piece rests at a size other than
+     * its own, so holding every coming and going at its size moves nothing at rest.
+     */
+    :is([data-starting-style], [data-ending-style]) {
+      scale: none !important;
+    }
+  }
+}
+
+/*
+ * The Event Tickets page (`app/page.tsx`, `app/tickets-*.tsx`, `app/wallet-card.tsx`, `app/copy-line.tsx`).
+ *
+ * A gig poster with its tear-off ticket. The event is a poster: a near-black
+ * panel with the event's name printed very large in two inks, and under a
+ * perforation a paper strip with the price, the tickets left and the buy
+ * button. Under it everything is clear ticket paper on the pale page, and
+ * every ticket is a stub: a number on a dark band, a perforation, and a stamp
+ * once it was used at the door.
+ *
+ * Outside every layer on purpose, so these rules beat the kit's utilities for
+ * what they set; each sets only surfaces, shapes, spacing and type sizes, never
+ * a focus or invalid look, so the kit's pieces keep those. The one look of a
+ * control that this page draws itself is a button at rest ("A button that
+ * rests", near the end).
+ *
+ * Every colour, corner and shadow reads a name of `tokens.css`, and words
+ * stand only where they were made to be read:
+ *  - on the page, in `--foreground` or `--muted-foreground`;
+ *  - on ticket paper (`--card`), in `--card-foreground` or `--muted-foreground`;
+ *  - on a poster panel, which is the page turned over: `--foreground` as the
+ *    ground and `--background` as the words;
+ *  - on `--primary`, `--secondary` or `--muted`, in that name's own
+ *    `-foreground`.
+ * The magenta (`--primary`) and the violet (`--chart-2`) are otherwise shapes
+ * only: a bar, a strip, a dotted line, the print offset of the event's name.
+ * `tests/tickets-look.test.mjs` holds this for every rule below.
+ */
+.tix-page {
+  /* What shows through a perforation's holes and notches: the page, or the paper a ticket lies on. */
+  --tix-ground: var(--background);
+  min-height: 100dvh;
+}
+
+/* The page's own shape, in place of the starting page's narrow column. */
+.tix-shell {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.1rem, 2vw, 1.4rem);
+  margin: 0 auto;
+  max-width: 80rem;
+  padding: clamp(0.9rem, 1.6vw, 1.1rem) clamp(1rem, 4vw, 2.5rem) 3rem;
+}
+
+/* The masthead: the app's name and its one sentence, and at the far side the test network and the test XLM line. */
+.tix-masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.6rem 2.5rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 3px solid var(--foreground);
+}
+
+.tix-masthead-name {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.tix-title {
+  font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.tix-tagline {
+  margin: 0;
+  max-width: 90ch;
+  color: var(--muted-foreground);
+  line-height: 1.4;
+}
+
+.tix-masthead-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+}
+
+/* A wide screen: the facts keep a column of their own at the far side, and the sentence wraps inside its own. */
+@media (min-width: 64rem) {
+  .tix-masthead {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+
+  .tix-masthead-facts {
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: right;
+  }
+}
+
+/* "Stellar test network": a small tab of the poster's own ink. */
+.tix-network {
+  height: auto;
+  padding: 0.3rem 0.6rem;
+  border-color: transparent;
+  border-radius: var(--radius);
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.tix-masthead-note {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+/*
+ * The working part. One column on a narrow screen, in the order of the page's
+ * own code. On a wide screen the poster runs full width, the wallet stands
+ * beside the tickets, and "How it works" and what to fill in run full width
+ * under them.
+ */
+.tix-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.75rem, 2.4vw, 2rem);
+}
+
+.tix-event,
+.tix-rest {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+.tix-rest {
+  gap: clamp(2rem, 4vw, 3rem);
+}
+
+.tix-rest:empty {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  .tix-layout {
+    grid-template-columns: minmax(0, 1fr) 22.5rem;
+    column-gap: 2.5rem;
+  }
+
+  .tix-event,
+  .tix-how,
+  .tix-guide {
+    grid-column: 1 / -1;
+  }
+
+  .tix-event {
+    grid-row: 1;
+  }
+
+  .tix-rest {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .tix-side {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+  }
+}
+
+/* A column of lines and pieces with one rhythm. */
+.tix-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.85rem;
+}
+
+.tix-stack > .tix-tickets,
+.tix-stack > .tix-organizer {
+  align-self: stretch;
+}
+
+/* A section's heading, in the poster face. */
+.tix-heading {
+  margin: 0 0 0.7rem;
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  letter-spacing: 0;
+}
+
+.tix-heading:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+}
+
+/* Small quiet words: on the page and on paper. */
+.tix-quiet {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.tix-lead {
+  margin: 0;
+  max-width: 62ch;
+  line-height: 1.55;
+}
+
+.tix-link {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.tix-page a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* The line under the poster: the example's note, or "Read the event again". */
+.tix-under-poster {
+  max-width: 110ch;
+}
+
+/*
+ * The poster: the event, as large as the page. Its face is a poster panel
+ * under a magenta bar; its strip is paper, torn along a perforation.
+ */
+.tix-poster {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.tix-poster-face {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.5rem, 1vw, 0.7rem);
+  padding: clamp(1.1rem, 2.2vw, 1.6rem) clamp(1.25rem, 3.6vw, 3rem) clamp(1.25rem, 1.8vw, 1.4rem);
+  border-top: 0.5rem solid var(--primary);
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.tix-poster-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+/* "Example": the pale violet mark, on the poster and nowhere else. */
+.tix-example {
+  height: auto;
+  margin-left: 0.35rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+/*
+ * The event's name, printed in two inks: the letters in the page's colour, a
+ * magenta print a little down and right, a violet one a little up and left.
+ * `data-size` (`nameSize` in `tickets-parts.tsx`) steps the size down for a
+ * longer name, so every name fits its poster.
+ *
+ * A name that runs over two lines needs room between them. In this face a
+ * cedilla (ç, ş) hangs 0.31em under its line and a dotted small letter (i, ö,
+ * ü) stands 0.93em over its own, and each print offset adds a little: 1.3
+ * keeps the one clear of the other. (Only a cedilla right above a dotted
+ * capital, İ, Ö or Ü, still meets it.) The negative margin takes most of the
+ * added room back above and below; what it leaves, with the padding under the
+ * name, keeps a dotted capital on the first line clear of the label above,
+ * and a cedilla on the last line clear of the sentence below.
+ */
+.tix-poster-name {
+  margin: -0.04em 0 -0.15em;
+  padding: 0 0 0.2em;
+  font-size: clamp(4rem, 10.8vw, 9rem);
+  line-height: 1.3;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  text-shadow:
+    0.035em 0.04em 0 var(--primary),
+    -0.02em -0.02em 0 var(--chart-2);
+}
+
+.tix-poster-name[data-size="medium"] {
+  font-size: clamp(3.25rem, 9vw, 7.25rem);
+}
+
+.tix-poster-name[data-size="long"] {
+  font-size: clamp(2.5rem, 7vw, 6.5rem);
+}
+
+.tix-poster-rule {
+  margin: 0;
+  max-width: 62ch;
+}
+
+/* The paper strip under the perforation: the figures, and beside them what the page puts there. */
+.tix-poster-stub {
+  position: relative;
+  display: grid;
+  gap: 1.25rem 3rem;
+  padding: 1.35rem clamp(1.25rem, 3.6vw, 3rem) 1.4rem;
+  border-radius: 0 0 var(--radius) var(--radius);
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+/* The perforation: a row of holes along the tear, and a notch at each end of it. */
+.tix-poster-stub::before {
+  content: "";
+  position: absolute;
+  inset: -0.75rem 0 auto;
+  height: 1.5rem;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 0 50%, var(--tix-ground) 0 0.7rem, transparent 0.73rem) left / 0.75rem 1.5rem no-repeat,
+    radial-gradient(circle at 100% 50%, var(--tix-ground) 0 0.7rem, transparent 0.73rem) right / 0.75rem 1.5rem no-repeat,
+    radial-gradient(circle, var(--tix-ground) 0 0.17rem, transparent 0.2rem) 0.35rem 50% / 0.9rem 1.5rem repeat-x;
+}
+
+@media (min-width: 56rem) {
+  .tix-poster-stub {
+    grid-template-columns: minmax(0, 1fr) minmax(17rem, 21rem);
+    align-items: start;
+  }
+}
+
+/* The figures on the strip: a small label over a large value. */
+.tix-figures {
+  display: grid;
+  gap: 1.1rem 3rem;
+  margin: 0;
+}
+
+@media (min-width: 36rem) {
+  .tix-figures {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}
+
+.tix-figure {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.tix-figure dt {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.tix-figure dd {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin: 0;
+}
+
+.tix-figure-value {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: clamp(1.9rem, 3.2vw, 2.5rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* The meter of tickets sold: the kit's progress piece, cut into ticks like a strip of tickets. */
+.tix-figure [data-slot="progress"] {
+  max-width: 28rem;
+}
+
+.tix-figure [data-slot="progress-track"] {
+  height: 0.8rem;
+  border-radius: 0;
+  background: var(--muted);
+  mask-image: repeating-linear-gradient(90deg, var(--foreground) 0 0.4rem, transparent 0.4rem 0.55rem);
+}
+
+/* What the page puts on the strip beside the figures: it never pushes the strip wider than the poster. */
+.tix-poster-action {
+  min-width: 0;
+}
+
+/*
+ * The poster while the event is being read (`PosterReading`): the kit's
+ * skeleton piece stands where the name, the figures and the button will be,
+ * each about the size of what it stands for, so the page does not jump when
+ * the event arrives. On the dark face the block is dimmed and still; the
+ * turning mark beside the words says that something is happening.
+ */
+/* The name's block: its own letters' height, with the room a name on one line keeps above and below (in em of the name's size). */
+.tix-ghost-name {
+  width: min(100%, 44rem);
+  height: 0.86em;
+  margin: 0.22em 0 0.23em;
+  border-radius: var(--radius);
+  font-size: clamp(4rem, 10.8vw, 9rem);
+}
+
+.tix-poster-face .tix-ghost-name {
+  animation: none;
+  opacity: 0.16;
+}
+
+.tix-reading-words {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  max-width: 62ch;
+}
+
+.tix-ghost-label,
+.tix-ghost-value,
+.tix-ghost-meter,
+.tix-ghost-line,
+.tix-ghost-button {
+  border-radius: var(--radius);
+}
+
+.tix-ghost-line {
+  width: min(100%, 12rem);
+  height: 0.9rem;
+  margin-top: 0.25rem;
+}
+
+.tix-ghost-label {
+  width: 5.5rem;
+  height: 0.9rem;
+}
+
+.tix-ghost-value {
+  width: min(100%, 12rem);
+  height: clamp(1.9rem, 3.2vw, 2.5rem);
+}
+
+.tix-ghost-meter {
+  width: min(100%, 28rem);
+  height: 0.8rem;
+  margin-top: 0.25rem;
+}
+
+.tix-ghost-button {
+  width: 100%;
+  height: 3.5rem;
+}
+
+/* "Buy a ticket" with the lines under it: the reason it rests, the steps of a buy, how it ended. */
+.tix-buy {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.7rem;
+}
+
+.tix-buy-button {
+  width: 100%;
+  min-height: 3.5rem;
+  font-size: 1.1875rem;
+}
+
+/*
+ * A poster panel that stands in for the poster while there is no event to
+ * draw: the test network was cleared, or a reading failed.
+ */
+.tix-board {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.9rem;
+  min-height: clamp(14rem, 30vw, 20rem);
+  padding: clamp(1.5rem, 3.6vw, 3rem);
+  border-top: 0.5rem solid var(--primary);
+  border-radius: var(--radius);
+  background: var(--foreground);
+  box-shadow: var(--shadow);
+  color: var(--background);
+}
+
+.tix-board-title {
+  margin: 0;
+  font-size: clamp(2.25rem, 5.4vw, 4rem);
+  line-height: 0.95;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+
+.tix-board-words {
+  margin: 0;
+  max-width: 62ch;
+  line-height: 1.55;
+}
+
+/* "Try again" on a board is the kit's outline button: its ground is the page's colour, so its words are the page's ink. */
+.tix-board [data-slot="button"] {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/*
+ * One ticket: its number on a dark band, a perforation, and paper beside it.
+ * The band's magenta strip is on while the ticket is valid.
+ *
+ * The list is a container: a ticket lies flat when its list is narrow (the
+ * `@container` rule at the end of this file), whatever the screen's width.
+ */
+.tix-tickets {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tix-ticket {
+  display: grid;
+  grid-template-columns: minmax(6.75rem, auto) minmax(0, 1fr);
+  min-height: 7.5rem;
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow);
+  color: var(--card-foreground);
+}
+
+.tix-ticket-band {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.2rem;
+  padding: 0.9rem 1.2rem 0.9rem 1.4rem;
+  border-left: 0.4rem solid var(--primary);
+  border-radius: var(--radius) 0 0 var(--radius);
+  background: var(--foreground);
+  color: var(--background);
+}
+
+/* The perforation down the band's torn edge: holes, and a notch at the top and the bottom. */
+.tix-ticket-band::after {
+  content: "";
+  position: absolute;
+  inset: 0 -0.6rem 0 auto;
+  width: 1.2rem;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 0, var(--tix-ground) 0 0.5rem, transparent 0.53rem) top / 1.2rem 0.6rem no-repeat,
+    radial-gradient(circle at 50% 100%, var(--tix-ground) 0 0.5rem, transparent 0.53rem) bottom / 1.2rem 0.6rem no-repeat,
+    radial-gradient(circle, var(--tix-ground) 0 0.14rem, transparent 0.17rem) 0 0.3rem / 0.6rem 0.7rem repeat-y;
+}
+
+.tix-ticket-no {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.tix-ticket-number {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: 3.5rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.95;
+}
+
+.tix-ticket-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: 0.9rem 1.1rem 0.9rem 1.5rem;
+}
+
+/* "Valid": the one magenta mark on a ticket. */
+.tix-valid {
+  height: auto;
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+/* A used ticket: the band's light is off, and the stamp is on the paper. */
+.tix-ticket[data-used="true"] .tix-ticket-band {
+  border-left-color: var(--border);
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+
+/* "Used": a door stamp. The kit's badge in the poster face, in a double ring, set a little askew. */
+.tix-stamp {
+  height: auto;
+  margin: 0.3rem 0 0.3rem 0.3rem;
+  padding: 0.35rem 0.75rem 0.3rem;
+  overflow: visible;
+  border: 2px solid var(--secondary-foreground);
+  border-radius: var(--radius);
+  outline: 2px solid var(--secondary-foreground);
+  outline-offset: 2px;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: 1.375rem;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  rotate: -5deg;
+}
+
+/* "Sold out" on the poster's strip: the same stamp, at the size of the figure it stands for. */
+.tix-stamp-strip {
+  align-self: flex-start;
+  margin: 0.35rem 0 0.45rem 0.35rem;
+  padding: 0.4rem 0.9rem 0.35rem;
+  font-size: clamp(1.6rem, 2.6vw, 2rem);
+  rotate: -3deg;
+}
+
+@keyframes tix-stamp-in {
+  from {
+    opacity: 0;
+    scale: 1.5;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+/*
+ * A place where a ticket will be (`EmptyStub`): a stub's outline in dashes,
+ * with a dash where the number will stand, and beside it the words that say
+ * what brings a ticket.
+ */
+.tix-empty {
+  display: grid;
+  grid-template-columns: 6.75rem minmax(0, 1fr);
+  width: 100%;
+  max-width: 30rem;
+  min-height: 7.5rem;
+  border: 2px dashed var(--input);
+  border-radius: var(--radius);
+  color: var(--muted-foreground);
+}
+
+.tix-empty-band {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.9rem;
+  padding: 0.9rem 1.2rem 0.9rem 1.4rem;
+  border-right: 2px dashed var(--input);
+}
+
+.tix-empty-number {
+  display: block;
+  width: 1.9rem;
+  border-top: 0.4rem solid var(--input);
+}
+
+.tix-empty-words {
+  align-self: center;
+  margin: 0;
+  padding: 0.9rem 1.1rem 0.9rem 1.3rem;
+  line-height: 1.45;
+}
+
+/* The question before a ticket is given away. */
+.tix-question {
+  margin: 0;
+  font-weight: 700;
+}
+
+.tix-question:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+}
+
+/*
+ * How a change ended, a refusal, and a thing to put right first
+ * (`notice-line.tsx`): an icon and the words on the muted ground, with an edge
+ * of the line's own colour: magenta for done, the refusal's red, violet for a
+ * thing to put right. The words keep the ground's own ink; only the edge and
+ * a refusal's icon carry the colour.
+ */
+.tix-note {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0.55rem;
+  max-width: 100%;
+  padding: 0.6rem 0.85rem 0.6rem 0.7rem;
+  border-left: 0.25rem solid var(--primary);
+  border-radius: var(--radius);
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+.tix-note > svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.05rem;
+}
+
+.tix-note[data-kind="refused"] {
+  border-left-color: var(--destructive);
+}
+
+.tix-note[data-kind="refused"] > svg {
+  color: var(--destructive);
+}
+
+.tix-note[data-kind="flag"] {
+  border-left-color: var(--chart-2);
+}
+
+.tix-done,
+.tix-alert,
+.tix-flag {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.tix-copied {
+  font-size: 0.9375rem;
+}
+
+/* An address shown whole: it breaks anywhere, and one press selects all of it. */
+.tix-address {
+  margin: 0;
+  max-width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 1px dashed var(--input);
+  border-radius: var(--radius);
+  background: var(--muted);
+  color: var(--foreground);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+/* The kit's cards on this page: ticket paper with a heading in the poster face. */
+.tix-card {
+  gap: 1rem;
+  padding-block: 1.4rem;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  font-size: 1rem;
+  --card-spacing: 1.4rem;
+  --tix-ground: var(--card);
+}
+
+.tix-card [data-slot="card-header"] {
+  gap: 0.45rem;
+}
+
+.tix-card [data-slot="card-title"] :is(h2, h3) {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: 1.625rem;
+  line-height: 1.05;
+}
+
+.tix-card [data-slot="card-description"] {
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+/* A ticket found at the door lies on the card's paper, as wide as the card: a hairline marks its edge. */
+.tix-card .tix-tickets {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.tix-card .tix-ticket {
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+
+/* The wallet's address and its test XLM. */
+.tix-wallet-facts {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+}
+
+.tix-wallet-facts dt {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.tix-wallet-facts dd {
+  margin: 0 0 0.6rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tix-wallet-facts dd:last-child {
+  margin-bottom: 0;
+}
+
+/* While the wallet's test XLM could not be read there is no figure: its label goes too, and the reason stands under. */
+.tix-wallet-facts dt:has(+ dd:empty),
+.tix-wallet-facts dd:empty {
+  display: none;
+}
+
+.tix-wallet-balance {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: 2rem;
+  line-height: 1.05;
+}
+
+/* The wallet's own reading line stays in the words' face. */
+.tix-wallet-balance [role="status"] {
+  font-family: var(--font-body);
+  font-size: 1rem;
+}
+
+/*
+ * The organizer's two cards: the door, then the collected test XLM. They
+ * stand side by side, at one height, only where both have room: on a middle
+ * screen (the wallet stands under them there) and on a wide one (the wallet
+ * stands beside them). Between the two the wallet's column takes the room, so
+ * they stand one under the other.
+ */
+.tix-organizer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+@media (min-width: 48rem) and (max-width: 63.99rem), (min-width: 82rem) {
+  .tix-organizer {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  }
+}
+
+/* The collected amount stays on one line: its size leaves room for the largest an event can collect. */
+.tix-money {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: clamp(2rem, 3.2vw, 2.5rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/*
+ * "How it works": what the app shows about Stellar, then four steps on a
+ * dotted track, side by side where there is room.
+ */
+.tix-how {
+  display: grid;
+  gap: 1.5rem;
+  padding-top: clamp(1.5rem, 3vw, 2.25rem);
+  border-top: 3px solid var(--foreground);
+}
+
+.tix-how-head .tix-heading {
+  margin-bottom: 0.6rem;
+}
+
+.tix-steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A step: its number, then its title and its words beside it. */
+.tix-step {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  gap: 0.3rem 0.9rem;
+}
+
+.tix-step-number {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius);
+  background: var(--foreground);
+  color: var(--background);
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.tix-step-title {
+  grid-column: 2;
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.tix-step-words {
+  grid-column: 2;
+  margin: 0;
+  color: var(--muted-foreground);
+  line-height: 1.5;
+}
+
+@media (min-width: 36rem) {
+  .tix-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Four across: the words go under the number, and a dotted track runs from each number toward the next. */
+@media (min-width: 66rem) {
+  .tix-steps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .tix-step-number {
+    grid-row: 1;
+  }
+
+  .tix-step-title,
+  .tix-step-words {
+    grid-column: 1 / -1;
+  }
+
+  .tix-step-title {
+    margin-top: 0.4rem;
+  }
+
+  .tix-step:not(:last-child)::before {
+    content: "";
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    margin-right: -1.5rem;
+    border-top: 3px dotted var(--chart-2);
+  }
+}
+
+/*
+ * What to fill in before publishing: a sheet of ticket paper. Its title and
+ * intro, then the five values, each under its own name: the two addresses
+ * side by side, the three short ones under them.
+ */
+.tix-guide {
+  display: grid;
+  gap: 1.75rem;
+  padding: clamp(1.25rem, 3.2vw, 2.5rem);
+  border-top: 0.5rem solid var(--foreground);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow);
+  color: var(--card-foreground);
+  scroll-margin-top: 1rem;
+  --tix-ground: var(--card);
+}
+
+.tix-guide-head {
+  display: grid;
+  gap: 0.6rem 3rem;
+}
+
+.tix-guide-head .tix-heading {
+  margin: 0;
+}
+
+.tix-values {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0 2.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: tix-value;
+}
+
+.tix-values > li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  align-content: start;
+  gap: 0.4rem 0.75rem;
+  padding: 1.1rem 0 1.25rem;
+  border-top: 1px solid var(--border);
+  counter-increment: tix-value;
+}
+
+@media (min-width: 60rem) {
+  .tix-guide-head {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .tix-values {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .tix-values > li {
+    grid-column: span 2;
+  }
+
+  .tix-values > li:nth-child(-n + 2) {
+    grid-column: span 3;
+  }
+}
+
+/* Each value's number, in the poster face. */
+.tix-values > li::before {
+  content: counter(tix-value);
+  grid-row: 1 / span 4;
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  line-height: 1.05;
+}
+
+.tix-values > li > * {
+  grid-column: 2;
+  min-width: 0;
+}
+
+.tix-values > li > p {
+  margin: 0;
+  max-width: 62ch;
+  line-height: 1.5;
+}
+
+/*
+ * A value's name, set as a label: these are the names Tellop's Stellar page
+ * shows, in that page's own words in every language, so the frame says "look
+ * for this name there".
+ */
+.tix-value-name {
+  justify-self: start;
+  margin: 0 0 0.1rem;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--input);
+  border-radius: var(--radius);
+  background: var(--muted);
+  color: var(--foreground);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.tix-guide-then {
+  margin: 0;
+  padding: 0.9rem 1.1rem;
+  border-radius: var(--radius);
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+/* The foot: what the tickets are built on. */
+.tix-foot {
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.tix-foot p {
+  margin: 0;
+}
+
+/*
+ * The kit's buttons and fields on this page: a size a thumb can press, in the
+ * bold weight the words' face ships. Their colours and focus looks stay the
+ * kit's; a button at rest has this page's own look (below).
+ */
+.tix-page [data-slot="button"] {
+  min-height: 2.75rem;
+  padding-inline: 1.1rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.tix-page [data-slot="button"].h-7 {
+  min-height: 2.5rem;
+  padding-inline: 0.9rem;
+  font-size: 0.9375rem;
+}
+
+.tix-page [data-slot="button"].tix-buy-button {
+  min-height: 3.5rem;
+  font-size: 1.1875rem;
+}
+
+/*
+ * "Mark as used", the organizer's one act at the door: the poster's own pair
+ * (ink under the page's colour), so the magenta stays the colour of buying.
+ */
+.tix-page [data-slot="button"].tix-door-button {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+/* A very small phone: cards and buttons give up a little padding, so the longest button still fits its ticket. */
+@media (max-width: 22.5rem) {
+  .tix-card {
+    --card-spacing: 1rem;
+  }
+
+  .tix-card .tix-ticket-body {
+    padding-inline: 0.85rem;
+  }
+
+  .tix-page [data-slot="button"] {
+    padding-inline: 0.8rem;
+  }
+}
+
+/*
+ * A button that rests, or waits for the wallet: an unprinted ticket. The
+ * kit's own rested look fades the whole button, and on the magenta that left
+ * its words too faint to read. This one keeps the words readable (the muted
+ * pair) and says "not now" with a dashed edge. The line under the button says
+ * why it rests.
+ */
+.tix-page [data-slot="button"]:disabled {
+  border: 1px dashed var(--input);
+  background: var(--muted);
+  box-shadow: none;
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+
+.tix-page [data-slot="input"] {
+  min-height: 2.75rem;
+  background: var(--card);
+  color: var(--card-foreground);
+  font-size: 1rem;
+}
+
+.tix-page [data-slot="field-label"] {
+  font-weight: 700;
+}
+
+/* Small movement, only for a person who has not asked for less: the stamp presses in once, and a button lifts under the pointer. */
+@media (prefers-reduced-motion: no-preference) {
+  .tix-stamp {
+    animation: tix-stamp-in 220ms ease-out both;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .tix-page [data-slot="button"]:not(:disabled):hover {
+    translate: 0 -1px;
+  }
+}
+
+/*
+ * A narrow list of tickets (a phone, or the door's card beside the collected
+ * test XLM): the ticket lies flat, its band along the top, so the paper under
+ * it keeps the whole width for an address and a button. The list's own width
+ * decides (`container-type` on `.tix-tickets`), not the screen's, because the
+ * same ticket also lies inside a card.
+ */
+@container (max-width: 30rem) {
+  .tix-ticket {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tix-ticket-band {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 0.6rem;
+    /* Room under the number, so its digits stand clear of the punched holes. */
+    padding: 0.75rem 1.1rem 1.05rem;
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+
+  .tix-ticket-band::after {
+    inset: auto 0 -0.6rem 0;
+    width: auto;
+    height: 1.2rem;
+    background:
+      radial-gradient(circle at 0 50%, var(--tix-ground) 0 0.5rem, transparent 0.53rem) left / 0.6rem 1.2rem no-repeat,
+      radial-gradient(circle at 100% 50%, var(--tix-ground) 0 0.5rem, transparent 0.53rem) right / 0.6rem 1.2rem no-repeat,
+      radial-gradient(circle, var(--tix-ground) 0 0.14rem, transparent 0.17rem) 0.3rem 0 / 0.7rem 0.6rem repeat-x;
+  }
+
+  .tix-ticket-number {
+    font-size: 2.75rem;
+  }
+
+  .tix-ticket-body {
+    padding: 1.1rem 1.1rem 1rem;
+  }
+}
